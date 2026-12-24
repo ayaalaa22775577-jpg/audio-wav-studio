@@ -1,0 +1,2663 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>استوديو قص الصوت وتحويل WAV</title>
+  <meta name="description" content="أداة ويب مستقلة تعمل بدون إنترنت داخل متصفح الهاتف أو الكمبيوتر لقص السكتات تلقائياً، وقص الصوت يدوياً، وتحويله إلى WAV." />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    .ae-app {
+      --ae-bg: #f4f6f9;
+      --ae-card: #ffffff;
+      --ae-subtle: #eef2f6;
+      --ae-border: #d8e0ea;
+      --ae-fg: #0f172a;
+      --ae-muted: #526071;
+      --ae-accent: #0284c7;
+      --ae-accent-hover: #0369a1;
+      --ae-accent-fg: #ffffff;
+      --ae-danger: #dc2626;
+      --ae-danger-fg: #ffffff;
+      --ae-warn: #d97706;
+      --ae-success: #059669;
+      --ae-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .ae-app:not([data-theme="light"]) {
+        --ae-bg: #0d1117;
+        --ae-card: #161b22;
+        --ae-subtle: #21262d;
+        --ae-border: #30363d;
+        --ae-fg: #f0f6fc;
+        --ae-muted: #8b949e;
+        --ae-accent: #38bdf8;
+        --ae-accent-hover: #0ea5e9;
+        --ae-accent-fg: #082f49;
+        --ae-danger: #ef4444;
+        --ae-danger-fg: #ffffff;
+        --ae-warn: #f59e0b;
+        --ae-success: #10b981;
+        --ae-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    .ae-app[data-theme="dark"] {
+      --ae-bg: #0d1117;
+      --ae-card: #161b22;
+      --ae-subtle: #21262d;
+      --ae-border: #30363d;
+      --ae-fg: #f0f6fc;
+      --ae-muted: #8b949e;
+      --ae-accent: #38bdf8;
+      --ae-accent-hover: #0ea5e9;
+      --ae-accent-fg: #082f49;
+      --ae-danger: #ef4444;
+      --ae-danger-fg: #ffffff;
+      --ae-warn: #f59e0b;
+      --ae-success: #10b981;
+      --ae-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .ae-app {
+      min-height: 100vh;
+      background: var(--ae-bg);
+      color: var(--ae-fg);
+    }
+
+    .ae-container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 14px 12px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .ae-container {
+        padding: 20px 22px 40px;
+        gap: 16px;
+      }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Header */
+    .ae-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--ae-border);
+    }
+
+    .ae-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .ae-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--ae-accent);
+      color: var(--ae-accent-fg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .ae-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .ae-subtitle {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--ae-muted);
+    }
+
+    .ae-header-right {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .ae-meta-pill {
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--ae-card);
+      border: 1px solid var(--ae-border);
+      font-size: 12px;
+      color: var(--ae-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+      direction: ltr;
+    }
+
+    /* Cards & Banners */
+    .ae-card {
+      background: var(--ae-card);
+      border: 1px solid var(--ae-border);
+      border-radius: 16px;
+      box-shadow: var(--ae-shadow);
+    }
+
+    .ae-card-pad {
+      padding: 16px;
+    }
+
+    @media (min-width: 640px) {
+      .ae-card-pad {
+        padding: 20px;
+      }
+    }
+
+    .ae-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--ae-card);
+      border: 1px solid var(--ae-border);
+      font-size: 13px;
+    }
+
+    .ae-banner-error {
+      border-color: var(--ae-danger);
+    }
+
+    .ae-spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid var(--ae-border);
+      border-top-color: var(--ae-accent);
+      border-radius: 50%;
+      animation: aeSpin 0.75s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes aeSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Buttons */
+    .ae-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--ae-border);
+      background: var(--ae-card);
+      color: var(--ae-fg);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 140ms ease, opacity 140ms ease, transform 90ms ease, border-color 140ms ease;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .ae-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .ae-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .ae-btn:hover:not(:disabled) {
+      background: var(--ae-subtle);
+    }
+
+    .ae-btn-primary {
+      background: var(--ae-accent);
+      color: var(--ae-accent-fg);
+      border-color: transparent;
+    }
+
+    .ae-btn-primary:hover:not(:disabled) {
+      background: var(--ae-accent-hover);
+    }
+
+    .ae-btn-danger {
+      background: var(--ae-danger);
+      color: var(--ae-danger-fg);
+      border-color: transparent;
+    }
+
+    .ae-btn-danger:hover:not(:disabled) {
+      opacity: 0.9;
+    }
+
+    .ae-btn-subtle {
+      background: var(--ae-subtle);
+      border-color: var(--ae-border);
+    }
+
+    .ae-btn-sm {
+      min-height: 34px;
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    .ae-btn-icon {
+      min-width: 36px;
+      padding: 6px 8px;
+    }
+
+    .ae-btn-full {
+      width: 100%;
+      min-height: 44px;
+      font-size: 14px;
+    }
+
+    .ae-preset-active {
+      border-color: var(--ae-accent) !important;
+      background: var(--ae-subtle) !important;
+    }
+
+    /* Upload Dropzone */
+    .ae-dropzone {
+      border: 2px dashed var(--ae-border);
+      border-radius: 16px;
+      background: var(--ae-card);
+      padding: 24px 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      transition: border-color 150ms ease, background-color 150ms ease;
+    }
+
+    @media (min-width: 640px) {
+      .ae-dropzone {
+        padding: 36px 28px;
+      }
+    }
+
+    .ae-dropzone.drag-active {
+      border-color: var(--ae-accent);
+      background: var(--ae-subtle);
+    }
+
+    .ae-upload-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      background: var(--ae-subtle);
+      color: var(--ae-accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Native Visible File Picker Box (100% Mobile Compatible) */
+    .ae-file-box {
+      width: 100%;
+      max-width: 440px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--ae-bg);
+      border: 1px solid var(--ae-border);
+    }
+
+    .ae-file-input {
+      display: block;
+      width: 100%;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--ae-muted);
+      cursor: pointer;
+    }
+
+    .ae-file-input::file-selector-button {
+      margin-left: 12px;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 10px;
+      background: var(--ae-accent);
+      color: var(--ae-accent-fg);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .ae-file-input::-webkit-file-upload-button {
+      margin-left: 12px;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 10px;
+      background: var(--ae-accent);
+      color: var(--ae-accent-fg);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .ae-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ae-row-center {
+      justify-content: center;
+    }
+
+    .ae-row-between {
+      justify-content: space-between;
+    }
+
+    /* Waveform Editor Section */
+    .ae-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--ae-border);
+    }
+
+    .ae-timebox {
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--ae-bg);
+      border: 1px solid var(--ae-border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      direction: ltr;
+    }
+
+    .ae-timebox strong {
+      color: var(--ae-fg);
+    }
+
+    .ae-timebox span {
+      color: var(--ae-muted);
+    }
+
+    .ae-wave-shell {
+      position: relative;
+      background: var(--ae-bg);
+      direction: ltr;
+    }
+
+    .ae-wave-wrap {
+      position: relative;
+      width: 100%;
+      height: 190px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    @media (min-width: 640px) {
+      .ae-wave-wrap {
+        height: 220px;
+      }
+    }
+
+    .ae-wave-wrap canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    .ae-tooltip {
+      position: absolute;
+      top: 4px;
+      pointer-events: none;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--ae-card);
+      border: 1px solid var(--ae-border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: var(--ae-fg);
+      box-shadow: var(--ae-shadow);
+    }
+
+    .ae-pan-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-top: 1px solid var(--ae-border);
+      background: var(--ae-card);
+      font-size: 12px;
+      color: var(--ae-muted);
+    }
+
+    .ae-selection-bar {
+      padding: 12px;
+      border-top: 1px solid var(--ae-border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Inputs & Ranges */
+    .ae-input, .ae-select {
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--ae-border);
+      background: var(--ae-bg);
+      color: var(--ae-fg);
+      font-family: inherit;
+      font-size: 13px;
+      min-height: 36px;
+    }
+
+    .ae-input:focus, .ae-select:focus {
+      outline: 2px solid var(--ae-accent);
+      outline-offset: -1px;
+    }
+
+    .ae-num-input {
+      width: 78px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+      direction: ltr;
+      text-align: center;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--ae-accent);
+      cursor: pointer;
+      height: 22px;
+      margin: 0;
+    }
+
+    input[type="checkbox"], input[type="radio"] {
+      accent-color: var(--ae-accent);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    /* Two-column panels */
+    .ae-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 768px) {
+      .ae-grid-2 {
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+    }
+
+    .ae-grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 480px) {
+      .ae-grid-3 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .ae-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .ae-section-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .ae-section-desc {
+      margin: 3px 0 0;
+      font-size: 12px;
+      color: var(--ae-muted);
+    }
+
+    .ae-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .ae-field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--ae-fg);
+    }
+
+    .ae-mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+      direction: ltr;
+    }
+
+    .ae-summary-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--ae-bg);
+      border: 1px solid var(--ae-border);
+      font-size: 12px;
+    }
+
+    .ae-name-group {
+      display: flex;
+      direction: ltr;
+    }
+
+    .ae-name-group input {
+      flex: 1;
+      border-top-right-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+
+    .ae-name-ext {
+      display: inline-flex;
+      align-items: center;
+      padding: 0 10px;
+      border: 1px solid var(--ae-border);
+      border-left: none;
+      border-radius: 0 8px 8px 0;
+      background: var(--ae-subtle);
+      color: var(--ae-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+    }
+
+    .ae-rec-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      background: var(--ae-bg);
+      border: 1px solid var(--ae-danger);
+      font-size: 13px;
+    }
+
+    .ae-rec-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--ae-danger);
+      animation: aePulse 1s ease-in-out infinite;
+    }
+
+    @keyframes aePulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .ae-fallback-dl {
+      display: block;
+      text-align: center;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--ae-subtle);
+      border: 1px solid var(--ae-accent);
+      color: var(--ae-accent);
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    /* Toast */
+    .ae-toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 999;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: var(--ae-fg);
+      color: var(--ae-bg);
+      font-size: 13px;
+      font-weight: 600;
+      max-width: 92vw;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .ae-footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--ae-muted);
+      padding-top: 4px;
+    }
+
+    .ae-badge {
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--ae-subtle);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .ae-divider {
+      height: 1px;
+      background: var(--ae-border);
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+  <div id="app-root" class="ae-app">
+    <div class="ae-container">
+
+      <!-- Header -->
+      <header class="ae-header">
+        <div class="ae-brand">
+          <div class="ae-logo" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="ae-title">استوديو قص الصوت وتحويل WAV</h1>
+            <p id="header-subtitle" class="ae-subtitle">معالجة محلية فورية داخل متصفحك — ملفاتك لا تغادر جهازك</p>
+          </div>
+        </div>
+
+        <div class="ae-header-right">
+          <div id="file-meta-badge" class="ae-meta-pill hidden"></div>
+          <button id="btn-upload-new" type="button" class="ae-btn ae-btn-sm hidden">ملف جديد</button>
+          <button id="btn-quick-export" type="button" class="ae-btn ae-btn-primary ae-btn-sm hidden">تصدير WAV</button>
+          <button id="btn-theme" type="button" class="ae-btn ae-btn-sm ae-btn-icon" title="تبديل المظهر الفاتح/الداكن" aria-label="تبديل المظهر">🌙</button>
+        </div>
+      </header>
+
+      <!-- Loading Banner -->
+      <div id="loading-indicator" class="ae-banner hidden">
+        <div class="ae-row">
+          <div class="ae-spinner"></div>
+          <span id="loading-text">جاري قراءة وفك تشفير الملف الصوتي...</span>
+        </div>
+      </div>
+
+      <!-- Error Banner -->
+      <div id="error-banner" class="ae-banner ae-banner-error hidden">
+        <span id="error-banner-text"></span>
+        <button id="btn-close-error" type="button" class="ae-btn ae-btn-sm">إغلاق</button>
+      </div>
+
+      <!-- Upload Screen -->
+      <section id="upload-section">
+        <div id="dropzone" class="ae-dropzone">
+          <div class="ae-upload-icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            </svg>
+          </div>
+
+          <div>
+            <h2 style="margin:0 0 6px; font-size:16px;">اختر ملف الصوت من هاتفك</h2>
+            <p style="margin:0; font-size:13px; color:var(--ae-muted); max-width:440px;">
+              يدعم MP3، M4A، WAV، OGG، OPUS (تسجيلات واتساب)، AAC، FLAC، والفيديو MP4/WebM لاستخراج الصوت وتحويله إلى WAV.
+            </p>
+          </div>
+
+          <!-- Pure Visible Native File Input -->
+          <div class="ae-file-box">
+            <input id="file-input-main" type="file" class="ae-file-input" />
+          </div>
+
+          <div class="ae-row ae-row-center">
+            <button id="btn-record-mic" type="button" class="ae-btn ae-btn-subtle">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+              تسجيل من الميكروفون
+            </button>
+
+            <button id="btn-load-demo" type="button" class="ae-btn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+              تجربة بصوت جاهز
+            </button>
+
+            <button id="btn-back-editor" type="button" class="ae-btn hidden">العودة للملف الحالي</button>
+          </div>
+
+          <div id="recording-bar" class="ae-rec-bar hidden">
+            <span class="ae-rec-dot"></span>
+            <span>جاري التسجيل...</span>
+            <strong id="recording-timer" class="ae-mono">00:00</strong>
+            <button id="btn-stop-record" type="button" class="ae-btn ae-btn-danger ae-btn-sm">إيقاف وتحرير</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Main Editor Workspace -->
+      <main id="editor-section" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
+
+        <!-- Waveform Card -->
+        <section class="ae-card" style="overflow:hidden;">
+
+          <!-- Playback + History + Zoom Toolbar -->
+          <div class="ae-toolbar">
+            <div class="ae-row">
+              <button id="btn-play-pause" type="button" class="ae-btn ae-btn-primary ae-btn-sm">
+                <span id="label-play-pause">▶ تشغيل</span>
+              </button>
+              <button id="btn-stop" type="button" class="ae-btn ae-btn-sm ae-btn-icon" title="إيقاف">■</button>
+              <button id="btn-back-3s" type="button" class="ae-btn ae-btn-sm" title="رجوع 3 ثوانٍ">-3ث</button>
+              <button id="btn-play-sel" type="button" disabled class="ae-btn ae-btn-sm">▶ المحدد</button>
+              <div class="ae-timebox">
+                <strong id="time-current">00:00.00</strong>
+                <span> / </span>
+                <span id="time-total">00:00.00</span>
+              </div>
+            </div>
+
+            <div class="ae-row">
+              <button id="btn-undo" type="button" disabled class="ae-btn ae-btn-sm" title="تراجع">↶ تراجع</button>
+              <button id="btn-redo" type="button" disabled class="ae-btn ae-btn-sm" title="إعادة">↷</button>
+              <button id="btn-reset" type="button" disabled class="ae-btn ae-btn-sm">الأصل</button>
+              <button id="btn-zoom-out" type="button" class="ae-btn ae-btn-sm ae-btn-icon" title="تصغير">−</button>
+              <span id="zoom-readout" class="ae-mono" style="font-size:12px; color:var(--ae-muted); min-width:32px; text-align:center;">1.0x</span>
+              <button id="btn-zoom-in" type="button" class="ae-btn ae-btn-sm ae-btn-icon" title="تكبير">+</button>
+              <button id="btn-zoom-fit" type="button" class="ae-btn ae-btn-sm">كامل</button>
+            </div>
+          </div>
+
+          <!-- Interactive Waveform Canvas (LTR) -->
+          <div class="ae-wave-shell">
+            <div id="waveform-wrapper" class="ae-wave-wrap">
+              <canvas id="waveform-canvas"></canvas>
+              <div id="hover-tooltip" class="ae-tooltip hidden">00:00.00</div>
+            </div>
+            <div id="pan-bar-wrap" class="ae-pan-bar hidden">
+              <span style="flex-shrink:0;">التمرير</span>
+              <input id="pan-slider" type="range" min="0" max="1000" value="0" />
+            </div>
+          </div>
+
+          <!-- Touch-Friendly Selection & Manual Edit Controls -->
+          <div class="ae-selection-bar">
+            <!-- Mobile Quick Mark In / Out + Numeric Inputs -->
+            <div class="ae-row ae-row-between">
+              <div class="ae-row">
+                <button id="btn-mark-start" type="button" class="ae-btn ae-btn-subtle ae-btn-sm" title="تعيين بداية التحديد عند المؤشر الحالي">[ بداية التحديد هنا</button>
+                <button id="btn-mark-end" type="button" class="ae-btn ae-btn-subtle ae-btn-sm" title="تعيين نهاية التحديد عند المؤشر الحالي">نهاية التحديد هنا ]</button>
+              </div>
+
+              <div id="selection-inputs" class="ae-row hidden">
+                <label class="ae-row" style="gap:4px; font-size:12px; color:var(--ae-muted);">
+                  من
+                  <input id="sel-start-input" type="number" step="0.01" min="0" class="ae-input ae-num-input" />
+                </label>
+                <label class="ae-row" style="gap:4px; font-size:12px; color:var(--ae-muted);">
+                  إلى
+                  <input id="sel-end-input" type="number" step="0.01" min="0" class="ae-input ae-num-input" />
+                </label>
+                <span id="sel-dur-badge" class="ae-badge ae-mono">0.00s</span>
+              </div>
+
+              <span id="selection-hint" style="font-size:12px; color:var(--ae-muted);">
+                اسحب بإصبعك فوق الموجة أو استخدم أزرار بداية/نهاية التحديد
+              </span>
+            </div>
+
+            <!-- Edit Actions -->
+            <div class="ae-row">
+              <button id="btn-cut-selection" type="button" disabled class="ae-btn ae-btn-danger ae-btn-sm">✂ حذف المحدد</button>
+              <button id="btn-keep-selection" type="button" disabled class="ae-btn ae-btn-subtle ae-btn-sm">إبقاء المحدد فقط</button>
+              <button id="btn-mute-selection" type="button" disabled class="ae-btn ae-btn-sm">كتم المحدد</button>
+              <button id="btn-fade-in" type="button" disabled class="ae-btn ae-btn-sm">دخول ناعم</button>
+              <button id="btn-fade-out" type="button" disabled class="ae-btn ae-btn-sm">خروج ناعم</button>
+              <button id="btn-clear-selection" type="button" disabled class="ae-btn ae-btn-sm">إلغاء التحديد</button>
+              <button id="btn-normalize" type="button" class="ae-btn ae-btn-sm" title="رفع وتوازن مستوى الصوت بالكامل">توازن الصوت</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Auto Silence Removal + WAV Export Grid -->
+        <div class="ae-grid-2">
+
+          <!-- Panel 1: Auto Silence Removal -->
+          <section class="ae-card ae-card-pad ae-panel">
+            <div style="display:flex; flex-direction:column; gap:14px;">
+              <div class="ae-row ae-row-between">
+                <div>
+                  <h2 class="ae-section-title">قص السكتات تلقائياً</h2>
+                  <p class="ae-section-desc">يكتشف الصمت تلقائياً ويقصّه بدمج ناعم بدون طقطقة</p>
+                </div>
+                <label class="ae-row" style="font-size:12px; color:var(--ae-muted); cursor:pointer;">
+                  <input id="toggle-silence-preview" type="checkbox" checked />
+                  إظهار على الموجة
+                </label>
+              </div>
+
+              <div class="ae-row">
+                <span style="font-size:12px; color:var(--ae-muted);">إعداد سريع:</span>
+                <button type="button" data-preset="gentle" class="preset-btn ae-btn ae-btn-sm">ناعم (بودكاست)</button>
+                <button type="button" data-preset="balanced" class="preset-btn ae-btn ae-btn-sm ae-preset-active">متوازن</button>
+                <button type="button" data-preset="tight" class="preset-btn ae-btn ae-btn-sm">سريع (حاد)</button>
+              </div>
+
+              <div class="ae-field">
+                <div class="ae-field-label">
+                  <label for="slider-threshold">حساسية الصمت (مستوى الصوت)</label>
+                  <span id="val-threshold" class="ae-mono" style="color:var(--ae-muted);">-35 dB</span>
+                </div>
+                <input id="slider-threshold" type="range" min="-60" max="-15" step="1" value="-35" />
+              </div>
+
+              <div class="ae-field">
+                <div class="ae-field-label">
+                  <label for="slider-min-dur">أقل مدة تُعتبر سكتة</label>
+                  <span id="val-min-dur" class="ae-mono" style="color:var(--ae-muted);">0.40 s</span>
+                </div>
+                <input id="slider-min-dur" type="range" min="0.15" max="2.00" step="0.05" value="0.40" />
+              </div>
+
+              <div class="ae-field">
+                <div class="ae-field-label">
+                  <label for="slider-padding">هامش أمان حول الكلام</label>
+                  <span id="val-padding" class="ae-mono" style="color:var(--ae-muted);">0.08 s</span>
+                </div>
+                <input id="slider-padding" type="range" min="0.00" max="0.30" step="0.01" value="0.08" />
+              </div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <div class="ae-divider"></div>
+              <div class="ae-summary-box">
+                <strong id="silence-count-text">تم اكتشاف 0 سكتة</strong>
+                <span id="silence-saved-text" class="ae-mono" style="color:var(--ae-muted);">سيوفر 0.00 ث</span>
+              </div>
+              <button id="btn-remove-silences" type="button" disabled class="ae-btn ae-btn-primary ae-btn-full">
+                <span id="btn-remove-silences-label">⚡ قص كل السكتات</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- Panel 2: WAV Converter & Export -->
+          <section class="ae-card ae-card-pad ae-panel">
+            <div style="display:flex; flex-direction:column; gap:14px;">
+              <div>
+                <h2 class="ae-section-title">تحويل وتصدير بصيغة WAV</h2>
+                <p class="ae-section-desc">تحويل وحفظ الصوت بجودة أصلية غير مضغوطة (PCM WAV)</p>
+              </div>
+
+              <div class="ae-field">
+                <label for="export-filename" style="font-size:12px;">اسم الملف الناتج</label>
+                <div class="ae-name-group">
+                  <input id="export-filename" type="text" value="audio_edited" class="ae-input" />
+                  <span class="ae-name-ext">.wav</span>
+                </div>
+              </div>
+
+              <div class="ae-grid-3">
+                <div class="ae-field">
+                  <label for="export-samplerate" style="font-size:12px; color:var(--ae-muted);">معدل العينة</label>
+                  <select id="export-samplerate" class="ae-select">
+                    <option value="original">الأصلي</option>
+                    <option value="48000">48,000 Hz</option>
+                    <option value="44100">44,100 Hz</option>
+                    <option value="22050">22,050 Hz</option>
+                    <option value="16000">16,000 Hz</option>
+                  </select>
+                </div>
+
+                <div class="ae-field">
+                  <label for="export-channels" style="font-size:12px; color:var(--ae-muted);">القنوات</label>
+                  <select id="export-channels" class="ae-select">
+                    <option value="original">الأصلي</option>
+                    <option value="1">مونو (1)</option>
+                    <option value="2">ستيريو (2)</option>
+                  </select>
+                </div>
+
+                <div class="ae-field">
+                  <label for="export-bitdepth" style="font-size:12px; color:var(--ae-muted);">الدقة</label>
+                  <select id="export-bitdepth" class="ae-select">
+                    <option value="16" selected>16-bit PCM</option>
+                    <option value="24">24-bit PCM</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="ae-row" style="gap:16px; font-size:13px;">
+                <label class="ae-row" style="gap:6px; cursor:pointer;">
+                  <input type="radio" name="export-scope" value="full" checked />
+                  <span>الملف بالكامل</span>
+                </label>
+                <label id="scope-selection-label" class="ae-row" style="gap:6px; cursor:pointer; opacity:0.45;">
+                  <input id="radio-scope-selection" type="radio" name="export-scope" value="selection" disabled />
+                  <span>الجزء المحدد فقط</span>
+                </label>
+              </div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <div class="ae-divider"></div>
+              <div class="ae-summary-box">
+                <strong id="export-info-duration">المدة: 00:00.00</strong>
+                <span id="export-info-size" class="ae-mono" style="color:var(--ae-muted);">~ 0.00 MB</span>
+              </div>
+
+              <button id="btn-export-wav" type="button" class="ae-btn ae-btn-primary ae-btn-full">
+                <span id="btn-export-label">⬇ تحويل وتحميل بصيغة WAV</span>
+              </button>
+
+              <a id="export-fallback-link" href="#" download="" class="ae-fallback-dl hidden">
+                اضغط هنا مباشرة لحفظ الملف على الهاتف
+              </a>
+            </div>
+          </section>
+        </div>
+
+        <footer class="ae-footer">
+          كل المعالجة تتم محلياً على جهازك — خصوصية كاملة وبدون إنترنت
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast" class="ae-toast hidden"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const state = {
+        audioCtx: null,
+        originalAudio: null,
+        currentAudio: null,
+        fileNameBase: 'audio',
+        peakCache: null,
+
+        undoStack: [],
+        redoStack: [],
+        maxHistory: 25,
+
+        zoom: 1,
+        scrollRatio: 0,
+
+        selStart: null,
+        selEnd: null,
+
+        isPlaying: false,
+        playhead: 0,
+        playStartCtxTime: 0,
+        playOffsetSec: 0,
+        playEndLimitSec: null,
+        activeSource: null,
+        rafId: null,
+
+        silences: [],
+        showSilencePreview: true,
+        thresholdDb: -35,
+        minSilenceSec: 0.40,
+        paddingSec: 0.08,
+
+        dragMode: null,
+        dragAnchorSec: 0,
+        pointerDownX: 0,
+        didDrag: false,
+
+        mediaRecorder: null,
+        recordStream: null,
+        recordChunks: [],
+        recordTimerId: null,
+        recordStartMs: 0,
+        lastExportUrl: null,
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      const els = {
+        appRoot: $('app-root'),
+        btnTheme: $('btn-theme'),
+        headerSubtitle: $('header-subtitle'),
+        fileMetaBadge: $('file-meta-badge'),
+        btnUploadNew: $('btn-upload-new'),
+        btnQuickExport: $('btn-quick-export'),
+
+        loadingIndicator: $('loading-indicator'),
+        loadingText: $('loading-text'),
+        errorBanner: $('error-banner'),
+        errorBannerText: $('error-banner-text'),
+        btnCloseError: $('btn-close-error'),
+
+        uploadSection: $('upload-section'),
+        dropzone: $('dropzone'),
+        fileInputMain: $('file-input-main'),
+        btnRecordMic: $('btn-record-mic'),
+        btnLoadDemo: $('btn-load-demo'),
+        btnBackEditor: $('btn-back-editor'),
+        recordingBar: $('recording-bar'),
+        recordingTimer: $('recording-timer'),
+        btnStopRecord: $('btn-stop-record'),
+
+        editorSection: $('editor-section'),
+        btnPlayPause: $('btn-play-pause'),
+        labelPlayPause: $('label-play-pause'),
+        btnStop: $('btn-stop'),
+        btnBack3s: $('btn-back-3s'),
+        btnPlaySel: $('btn-play-sel'),
+        timeCurrent: $('time-current'),
+        timeTotal: $('time-total'),
+
+        btnUndo: $('btn-undo'),
+        btnRedo: $('btn-redo'),
+        btnReset: $('btn-reset'),
+        btnZoomOut: $('btn-zoom-out'),
+        btnZoomIn: $('btn-zoom-in'),
+        btnZoomFit: $('btn-zoom-fit'),
+        zoomReadout: $('zoom-readout'),
+
+        waveformWrapper: $('waveform-wrapper'),
+        canvas: $('waveform-canvas'),
+        hoverTooltip: $('hover-tooltip'),
+        panBarWrap: $('pan-bar-wrap'),
+        panSlider: $('pan-slider'),
+
+        btnMarkStart: $('btn-mark-start'),
+        btnMarkEnd: $('btn-mark-end'),
+        selectionHint: $('selection-hint'),
+        selectionInputs: $('selection-inputs'),
+        selStartInput: $('sel-start-input'),
+        selEndInput: $('sel-end-input'),
+        selDurBadge: $('sel-dur-badge'),
+        btnCutSelection: $('btn-cut-selection'),
+        btnKeepSelection: $('btn-keep-selection'),
+        btnMuteSelection: $('btn-mute-selection'),
+        btnFadeIn: $('btn-fade-in'),
+        btnFadeOut: $('btn-fade-out'),
+        btnClearSelection: $('btn-clear-selection'),
+        btnNormalize: $('btn-normalize'),
+
+        toggleSilencePreview: $('toggle-silence-preview'),
+        sliderThreshold: $('slider-threshold'),
+        valThreshold: $('val-threshold'),
+        sliderMinDur: $('slider-min-dur'),
+        valMinDur: $('val-min-dur'),
+        sliderPadding: $('slider-padding'),
+        valPadding: $('val-padding'),
+        silenceCountText: $('silence-count-text'),
+        silenceSavedText: $('silence-saved-text'),
+        btnRemoveSilences: $('btn-remove-silences'),
+        btnRemoveSilencesLabel: $('btn-remove-silences-label'),
+
+        exportFilename: $('export-filename'),
+        exportSamplerate: $('export-samplerate'),
+        exportChannels: $('export-channels'),
+        exportBitdepth: $('export-bitdepth'),
+        scopeSelectionLabel: $('scope-selection-label'),
+        radioScopeSelection: $('radio-scope-selection'),
+        exportInfoDuration: $('export-info-duration'),
+        exportInfoSize: $('export-info-size'),
+        btnExportWav: $('btn-export-wav'),
+        btnExportLabel: $('btn-export-label'),
+        exportFallbackLink: $('export-fallback-link'),
+
+        toast: $('toast'),
+      };
+
+      const ctx2d = els.canvas.getContext('2d');
+      let toastTimer = null;
+
+      // ============================================================
+      // Helpers
+      // ============================================================
+      function showToast(msg) {
+        if (toastTimer) clearTimeout(toastTimer);
+        els.toast.textContent = msg;
+        els.toast.classList.remove('hidden');
+        toastTimer = setTimeout(() => els.toast.classList.add('hidden'), 3200);
+      }
+
+      function showErrorBanner(msg) {
+        els.errorBannerText.textContent = msg;
+        els.errorBanner.classList.remove('hidden');
+      }
+
+      function hideErrorBanner() {
+        els.errorBanner.classList.add('hidden');
+      }
+
+      function getAudioCtx() {
+        if (!state.audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          state.audioCtx = new AC();
+        }
+        if (state.audioCtx.state === 'suspended') {
+          state.audioCtx.resume().catch(() => {});
+        }
+        return state.audioCtx;
+      }
+
+      function clamp(v, min, max) {
+        return Math.max(min, Math.min(max, v));
+      }
+
+      function getDuration(audio = state.currentAudio) {
+        if (!audio || !audio.sampleRate) return 0;
+        return audio.length / audio.sampleRate;
+      }
+
+      function formatTime(sec) {
+        if (!isFinite(sec) || sec < 0) sec = 0;
+        const m = Math.floor(sec / 60);
+        const rem = sec - m * 60;
+        const s = Math.floor(rem);
+        const cs = Math.floor((rem - s) * 100);
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${String(cs).padStart(2, '0')}`;
+      }
+
+      function formatBytes(bytes) {
+        if (bytes < 1024) return `${bytes} B`;
+        if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+        return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+      }
+
+      function cloneAudioData(audio) {
+        return {
+          sampleRate: audio.sampleRate,
+          numberOfChannels: audio.numberOfChannels,
+          length: audio.length,
+          channels: audio.channels.map((ch) => new Float32Array(ch)),
+        };
+      }
+
+      function audioBufferToData(buf) {
+        const channels = [];
+        for (let c = 0; c < buf.numberOfChannels; c++) {
+          channels.push(new Float32Array(buf.getChannelData(c)));
+        }
+        return {
+          sampleRate: buf.sampleRate,
+          numberOfChannels: buf.numberOfChannels,
+          length: buf.length,
+          channels,
+        };
+      }
+
+      function getColors() {
+        const cs = getComputedStyle(els.appRoot);
+        const r = (k, fb) => cs.getPropertyValue(k).trim() || fb;
+        const dark =
+          els.appRoot.getAttribute('data-theme') === 'dark' ||
+          (!els.appRoot.getAttribute('data-theme') &&
+            window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches);
+        return {
+          bg: r('--ae-bg', dark ? '#0d1117' : '#f4f6f9'),
+          card: r('--ae-card', dark ? '#161b22' : '#ffffff'),
+          border: r('--ae-border', dark ? '#30363d' : '#d8e0ea'),
+          fg: r('--ae-fg', dark ? '#f0f6fc' : '#0f172a'),
+          muted: r('--ae-muted', dark ? '#8b949e' : '#526071'),
+          accent: r('--ae-accent', dark ? '#38bdf8' : '#0284c7'),
+          danger: r('--ae-danger', '#ef4444'),
+          warn: r('--ae-warn', '#f59e0b'),
+          dark,
+        };
+      }
+
+      // Theme toggle
+      function syncThemeIcon() {
+        const c = getColors();
+        els.btnTheme.textContent = c.dark ? '☀️' : '🌙';
+      }
+
+      els.btnTheme.addEventListener('click', () => {
+        const c = getColors();
+        els.appRoot.setAttribute('data-theme', c.dark ? 'light' : 'dark');
+        syncThemeIcon();
+        drawWaveform();
+      });
+
+      syncThemeIcon();
+
+      // ============================================================
+      // Peak Cache
+      // ============================================================
+      function buildPeakCache(audio) {
+        if (!audio || audio.length === 0) {
+          state.peakCache = null;
+          return;
+        }
+        const blockSize = 256;
+        const numBlocks = Math.ceil(audio.length / blockSize);
+        const mins = new Float32Array(numBlocks);
+        const maxs = new Float32Array(numBlocks);
+        const ch0 = audio.channels[0];
+        const ch1 = audio.numberOfChannels > 1 ? audio.channels[1] : null;
+
+        for (let b = 0; b < numBlocks; b++) {
+          const s0 = b * blockSize;
+          const s1 = Math.min(s0 + blockSize, audio.length);
+          let mn = 1;
+          let mx = -1;
+          for (let i = s0; i < s1; i++) {
+            const v = ch1 ? (ch0[i] + ch1[i]) * 0.5 : ch0[i];
+            if (v < mn) mn = v;
+            if (v > mx) mx = v;
+          }
+          mins[b] = mn;
+          maxs[b] = mx;
+        }
+        state.peakCache = { blockSize, mins, maxs };
+      }
+
+      // ============================================================
+      // Loading & Decoding
+      // ============================================================
+      function decodeAudioSafe(arrayBuffer) {
+        return new Promise((resolve, reject) => {
+          const ctx = getAudioCtx();
+          const copy = arrayBuffer.slice(0);
+          let done = false;
+          const ok = (buf) => { if (!done) { done = true; resolve(buf); } };
+          const fail = (err) => { if (!done) { done = true; reject(err || new Error('decode_failed')); } };
+          try {
+            const p = ctx.decodeAudioData(copy, ok, fail);
+            if (p && typeof p.then === 'function') p.then(ok, fail);
+          } catch (err) {
+            fail(err);
+          }
+        });
+      }
+
+      function readFileAsArrayBuffer(file) {
+        if (typeof file.arrayBuffer === 'function') return file.arrayBuffer();
+        return new Promise((resolve, reject) => {
+          const fr = new FileReader();
+          fr.onload = () => resolve(fr.result);
+          fr.onerror = () => reject(fr.error || new Error('read_error'));
+          fr.readAsArrayBuffer(file);
+        });
+      }
+
+      async function loadAudioFromArrayBuffer(ab, fileName) {
+        stopPlayback();
+        hideErrorBanner();
+        els.loadingIndicator.classList.remove('hidden');
+        els.loadingText.textContent = `جاري فك تشفير الصوت (${fileName || 'ملف صوتي'})...`;
+        try {
+          const decoded = await decodeAudioSafe(ab);
+          const data = audioBufferToData(decoded);
+          const cleanBase = (fileName || 'audio').replace(/\.[^/.]+$/, '') || 'audio';
+          initializeEditor(data, cleanBase);
+          showToast(`تم فتح الملف بنجاح (${formatTime(getDuration(data))})`);
+        } catch (err) {
+          console.error(err);
+          showErrorBanner(`تعذّر فك تشفير "${fileName || ''}". تأكد أن الملف بصيغة صوتية يدعمها المتصفح (MP3 / M4A / WAV / OGG / MP4).`);
+        } finally {
+          els.loadingIndicator.classList.add('hidden');
+        }
+      }
+
+      function initializeEditor(data, baseName) {
+        state.originalAudio = cloneAudioData(data);
+        state.currentAudio = data;
+        state.fileNameBase = baseName;
+        state.undoStack = [];
+        state.redoStack = [];
+        state.zoom = 1;
+        state.scrollRatio = 0;
+        state.selStart = null;
+        state.selEnd = null;
+        state.playhead = 0;
+
+        els.exportFilename.value = `${baseName}_edited`;
+        els.exportFallbackLink.classList.add('hidden');
+        els.uploadSection.classList.add('hidden');
+        els.editorSection.classList.remove('hidden');
+        els.btnUploadNew.classList.remove('hidden');
+        els.btnQuickExport.classList.remove('hidden');
+        els.fileMetaBadge.classList.remove('hidden');
+
+        onAudioChanged(false);
+        requestAnimationFrame(() => {
+          resizeCanvas();
+          drawWaveform();
+        });
+      }
+
+      function generateDemoAudio() {
+        const sr = 44100;
+        const len = Math.floor(sr * 10.5);
+        const ch = new Float32Array(len);
+        const phrases = [
+          { start: 0.9, end: 2.3, f0: 195 },
+          { start: 3.6, end: 5.2, f0: 220 },
+          { start: 6.7, end: 7.9, f0: 180 },
+          { start: 9.0, end: 9.85, f0: 245 },
+        ];
+        for (const p of phrases) {
+          const s0 = Math.floor(p.start * sr);
+          const s1 = Math.floor(p.end * sr);
+          const span = s1 - s0;
+          for (let i = s0; i < s1; i++) {
+            const t = (i - s0) / sr;
+            const norm = (i - s0) / span;
+            const syll = 0.55 + 0.45 * Math.sin(2 * Math.PI * 3.8 * t);
+            const env = Math.min(1, norm * 16) * Math.min(1, (1 - norm) * 16) * syll * 0.55;
+            const f = p.f0 * (1 + 0.015 * Math.sin(2 * Math.PI * 5.2 * t));
+            ch[i] = (0.55 * Math.sin(2 * Math.PI * f * t) + 0.28 * Math.sin(4 * Math.PI * f * t) + 0.12 * Math.sin(6 * Math.PI * f * t)) * env;
+          }
+        }
+        for (let i = 0; i < len; i++) ch[i] += (Math.random() * 2 - 1) * 0.0008;
+        initializeEditor({ sampleRate: sr, numberOfChannels: 1, length: len, channels: [ch] }, 'demo_voice');
+        showToast('تم تحميل صوت تجريبي يحتوي على سكتات');
+      }
+
+      // ============================================================
+      // Microphone Recording
+      // ============================================================
+      async function startMicRecording() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showErrorBanner('التسجيل من الميكروفون يتطلب فتح الصفحة عبر HTTPS أو من متصفح يدعمه.');
+          return;
+        }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          state.recordStream = stream;
+          state.recordChunks = [];
+          const rec = new MediaRecorder(stream);
+          state.mediaRecorder = rec;
+
+          rec.ondataavailable = (e) => { if (e.data && e.data.size > 0) state.recordChunks.push(e.data); };
+          rec.onstop = async () => {
+            cleanupMic();
+            const blob = new Blob(state.recordChunks, { type: rec.mimeType || 'audio/webm' });
+            const ab = await blob.arrayBuffer();
+            const stamp = new Date().toISOString().slice(11, 19).replace(/:/g, '-');
+            await loadAudioFromArrayBuffer(ab, `recording_${stamp}`);
+          };
+
+          rec.start();
+          state.recordStartMs = Date.now();
+          els.recordingBar.classList.remove('hidden');
+          els.btnRecordMic.disabled = true;
+          if (state.recordTimerId) clearInterval(state.recordTimerId);
+          state.recordTimerId = setInterval(() => {
+            const sec = Math.floor((Date.now() - state.recordStartMs) / 1000);
+            els.recordingTimer.textContent = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+          }, 250);
+        } catch (err) {
+          console.error(err);
+          showErrorBanner('لم يتم السماح بالوصول للميكروفون.');
+        }
+      }
+
+      function stopMicRecording() {
+        if (state.mediaRecorder && state.mediaRecorder.state !== 'inactive') state.mediaRecorder.stop();
+      }
+
+      function cleanupMic() {
+        if (state.recordTimerId) { clearInterval(state.recordTimerId); state.recordTimerId = null; }
+        if (state.recordStream) { state.recordStream.getTracks().forEach((t) => t.stop()); state.recordStream = null; }
+        els.recordingBar.classList.add('hidden');
+        els.btnRecordMic.disabled = false;
+        els.recordingTimer.textContent = '00:00';
+      }
+
+      // ============================================================
+      // Auto Silence Detection
+      // ============================================================
+      function detectSilences() {
+        const audio = state.currentAudio;
+        if (!audio || !audio.length) {
+          state.silences = [];
+          updateSilenceUI();
+          return;
+        }
+        const sr = audio.sampleRate;
+        const dur = audio.length / sr;
+        const frameSec = 0.01;
+        const frameSize = Math.max(1, Math.floor(sr * frameSec));
+        const numFrames = Math.ceil(audio.length / frameSize);
+        const thrLin = Math.pow(10, state.thresholdDb / 20);
+        const thrSq = thrLin * thrLin;
+
+        const raw = [];
+        let inSil = false;
+        let silStart = 0;
+
+        for (let f = 0; f < numFrames; f++) {
+          const s0 = f * frameSize;
+          const s1 = Math.min(s0 + frameSize, audio.length);
+          const count = s1 - s0;
+          let maxMeanSq = 0;
+          for (let c = 0; c < audio.numberOfChannels; c++) {
+            const data = audio.channels[c];
+            let sum = 0;
+            for (let i = s0; i < s1; i++) sum += data[i] * data[i];
+            const m = sum / count;
+            if (m > maxMeanSq) maxMeanSq = m;
+          }
+          const silent = maxMeanSq < thrSq;
+          if (silent && !inSil) {
+            inSil = true;
+            silStart = f;
+          } else if (!silent && inSil) {
+            inSil = false;
+            raw.push({ start: (silStart * frameSize) / sr, end: (f * frameSize) / sr });
+          }
+        }
+        if (inSil) raw.push({ start: (silStart * frameSize) / sr, end: dur });
+
+        const finalSil = [];
+        for (const seg of raw) {
+          if (seg.end - seg.start < state.minSilenceSec) continue;
+          const atStart = seg.start <= frameSec * 1.5;
+          const atEnd = seg.end >= dur - frameSec * 1.5;
+          const cs = atStart ? 0 : seg.start + state.paddingSec;
+          const ce = atEnd ? dur : seg.end - state.paddingSec;
+          if (ce - cs >= 0.03) {
+            finalSil.push({ start: clamp(cs, 0, dur), end: clamp(ce, 0, dur) });
+          }
+        }
+
+        state.silences = finalSil;
+        updateSilenceUI();
+        drawWaveform();
+      }
+
+      function updateSilenceUI() {
+        const n = state.silences.length;
+        const saved = state.silences.reduce((a, s) => a + (s.end - s.start), 0);
+        if (n === 0) {
+          els.silenceCountText.textContent = 'لم يتم اكتشاف سكتات بهذه الإعدادات';
+          els.silenceSavedText.textContent = 'سيوفر 0.00 ث';
+          els.btnRemoveSilences.disabled = true;
+          els.btnRemoveSilencesLabel.textContent = '⚡ قص كل السكتات';
+        } else {
+          const w = n === 1 ? 'سكتة واحدة' : n === 2 ? 'سكتتين' : `${n} سكتات`;
+          els.silenceCountText.textContent = `تم اكتشاف ${w}`;
+          els.silenceSavedText.textContent = `سيوفر ${saved.toFixed(2)} ث`;
+          els.btnRemoveSilences.disabled = false;
+          els.btnRemoveSilencesLabel.textContent = `⚡ قص كل السكتات (${n})`;
+        }
+      }
+
+      // ============================================================
+      // Editing Operations
+      // ============================================================
+      function pushUndo() {
+        if (!state.currentAudio) return;
+        state.undoStack.push(cloneAudioData(state.currentAudio));
+        if (state.undoStack.length > state.maxHistory) state.undoStack.shift();
+        state.redoStack = [];
+      }
+
+      function removeIntervals(intervals) {
+        const audio = state.currentAudio;
+        if (!audio || !intervals.length) return false;
+        const sr = audio.sampleRate;
+        const total = audio.length;
+
+        const sorted = [...intervals]
+          .map((iv) => ({ s: clamp(Math.round(iv.start * sr), 0, total), e: clamp(Math.round(iv.end * sr), 0, total) }))
+          .filter((iv) => iv.e > iv.s)
+          .sort((a, b) => a.s - b.s);
+        if (!sorted.length) return false;
+
+        const kept = [];
+        let cursor = 0;
+        for (const cut of sorted) {
+          if (cut.s > cursor) kept.push({ s: cursor, e: cut.s });
+          if (cut.e > cursor) cursor = cut.e;
+        }
+        if (cursor < total) kept.push({ s: cursor, e: total });
+
+        if (!kept.length) {
+          showToast('لا يمكن حذف كامل الملف الصوتي!');
+          return false;
+        }
+
+        const maxFade = Math.floor(sr * 0.006);
+        const overlaps = [];
+        let outLen = kept[0].e - kept[0].s;
+        for (let k = 1; k < kept.length; k++) {
+          const prevLen = kept[k - 1].e - kept[k - 1].s;
+          const currLen = kept[k].e - kept[k].s;
+          const ov = Math.min(maxFade, Math.floor(prevLen / 3), Math.floor(currLen / 3));
+          overlaps.push(ov);
+          outLen += currLen - ov;
+        }
+
+        pushUndo();
+        stopPlayback();
+
+        const newCh = [];
+        for (let c = 0; c < audio.numberOfChannels; c++) {
+          const src = audio.channels[c];
+          const dst = new Float32Array(outLen);
+          const first = kept[0];
+          dst.set(src.subarray(first.s, first.e), 0);
+          let wp = first.e - first.s;
+
+          for (let k = 1; k < kept.length; k++) {
+            const seg = kept[k];
+            const segLen = seg.e - seg.s;
+            const ov = overlaps[k - 1];
+            if (ov > 0) {
+              const fs = wp - ov;
+              for (let i = 0; i < ov; i++) {
+                const fo = 0.5 * (1 + Math.cos(Math.PI * (i / ov)));
+                dst[fs + i] = dst[fs + i] * fo + src[seg.s + i] * (1 - fo);
+              }
+              dst.set(src.subarray(seg.s + ov, seg.e), wp);
+              wp += segLen - ov;
+            } else {
+              dst.set(src.subarray(seg.s, seg.e), wp);
+              wp += segLen;
+            }
+          }
+
+          const edge = Math.min(Math.floor(sr * 0.003), Math.floor(outLen / 4));
+          if (kept[0].s > 0 && edge > 0) {
+            for (let i = 0; i < edge; i++) dst[i] *= i / edge;
+          }
+          if (kept[kept.length - 1].e < total && edge > 0) {
+            for (let i = 0; i < edge; i++) dst[outLen - 1 - i] *= i / edge;
+          }
+          newCh.push(dst);
+        }
+
+        state.currentAudio = { sampleRate: sr, numberOfChannels: audio.numberOfChannels, length: outLen, channels: newCh };
+        state.selStart = null;
+        state.selEnd = null;
+        state.playhead = clamp(state.playhead, 0, getDuration());
+        onAudioChanged(true);
+        return true;
+      }
+
+      function applyRemoveAllSilences() {
+        if (!state.silences.length) return;
+        const count = state.silences.length;
+        const saved = state.silences.reduce((a, s) => a + (s.end - s.start), 0);
+        if (removeIntervals(state.silences)) {
+          showToast(`تم قص ${count} سكتات وتوفير ${saved.toFixed(2)} ثانية`);
+        }
+      }
+
+      function applyCutSelection() {
+        const sel = getSelection();
+        if (!sel) return;
+        const d = sel.end - sel.start;
+        if (removeIntervals([sel])) {
+          state.playhead = clamp(sel.start, 0, getDuration());
+          updateTimeDisplay();
+          drawWaveform();
+          showToast(`تم حذف الجزء المحدد (${d.toFixed(2)} ث)`);
+        }
+      }
+
+      function applyKeepSelection() {
+        const sel = getSelection();
+        if (!sel) return;
+        const dur = getDuration();
+        const cuts = [];
+        if (sel.start > 0.001) cuts.push({ start: 0, end: sel.start });
+        if (sel.end < dur - 0.001) cuts.push({ start: sel.end, end: dur });
+        if (!cuts.length) return;
+        if (removeIntervals(cuts)) {
+          state.playhead = 0;
+          state.zoom = 1;
+          state.scrollRatio = 0;
+          updateZoomUI();
+          updateTimeDisplay();
+          drawWaveform();
+          showToast('تم الإبقاء على الجزء المحدد فقط');
+        }
+      }
+
+      function applyMuteSelection() {
+        const sel = getSelection();
+        if (!sel || !state.currentAudio) return;
+        pushUndo();
+        stopPlayback();
+        const sr = state.currentAudio.sampleRate;
+        const s0 = clamp(Math.round(sel.start * sr), 0, state.currentAudio.length);
+        const s1 = clamp(Math.round(sel.end * sr), 0, state.currentAudio.length);
+        const fade = Math.min(Math.floor(sr * 0.005), Math.floor((s1 - s0) / 4));
+        for (let c = 0; c < state.currentAudio.numberOfChannels; c++) {
+          const ch = state.currentAudio.channels[c];
+          for (let i = 0; i < fade; i++) {
+            ch[s0 + i] *= 1 - i / fade;
+            ch[s1 - 1 - i] *= 1 - i / fade;
+          }
+          ch.fill(0, s0 + fade, Math.max(s0 + fade, s1 - fade));
+        }
+        onAudioChanged(true);
+        showToast('تم كتم الصوت في الجزء المحدد');
+      }
+
+      function applyFade(dir) {
+        const sel = getSelection();
+        if (!sel || !state.currentAudio) return;
+        pushUndo();
+        stopPlayback();
+        const sr = state.currentAudio.sampleRate;
+        const s0 = clamp(Math.round(sel.start * sr), 0, state.currentAudio.length);
+        const s1 = clamp(Math.round(sel.end * sr), 0, state.currentAudio.length);
+        const len = s1 - s0;
+        if (len <= 1) return;
+        for (let c = 0; c < state.currentAudio.numberOfChannels; c++) {
+          const ch = state.currentAudio.channels[c];
+          for (let i = 0; i < len; i++) {
+            const t = i / (len - 1);
+            ch[s0 + i] *= dir === 'in' ? t * t : (1 - t) * (1 - t);
+          }
+        }
+        onAudioChanged(true);
+        showToast(dir === 'in' ? 'تم تطبيق الدخول الناعم' : 'تم تطبيق الخروج الناعم');
+      }
+
+      function applyNormalize() {
+        const audio = state.currentAudio;
+        if (!audio || !audio.length) return;
+        let peak = 0;
+        for (let c = 0; c < audio.numberOfChannels; c++) {
+          const ch = audio.channels[c];
+          for (let i = 0; i < ch.length; i++) {
+            const a = Math.abs(ch[i]);
+            if (a > peak) peak = a;
+          }
+        }
+        if (peak < 1e-5) {
+          showToast('الملف صامت تقريباً!');
+          return;
+        }
+        const target = 0.89; // -1 dBFS
+        const gain = target / peak;
+        pushUndo();
+        stopPlayback();
+        for (let c = 0; c < audio.numberOfChannels; c++) {
+          const ch = audio.channels[c];
+          for (let i = 0; i < ch.length; i++) ch[i] = clamp(ch[i] * gain, -1, 1);
+        }
+        onAudioChanged(true);
+        showToast('تم رفع وتوازن مستوى الصوت (-1 dB)');
+      }
+
+      function undo() {
+        if (!state.undoStack.length) return;
+        stopPlayback();
+        state.redoStack.push(cloneAudioData(state.currentAudio));
+        state.currentAudio = state.undoStack.pop();
+        state.selStart = null;
+        state.selEnd = null;
+        state.playhead = clamp(state.playhead, 0, getDuration());
+        onAudioChanged(true);
+        showToast('تم التراجع');
+      }
+
+      function redo() {
+        if (!state.redoStack.length) return;
+        stopPlayback();
+        state.undoStack.push(cloneAudioData(state.currentAudio));
+        state.currentAudio = state.redoStack.pop();
+        state.selStart = null;
+        state.selEnd = null;
+        state.playhead = clamp(state.playhead, 0, getDuration());
+        onAudioChanged(true);
+        showToast('تمت الإعادة');
+      }
+
+      function resetToOriginal() {
+        if (!state.originalAudio) return;
+        pushUndo();
+        stopPlayback();
+        state.currentAudio = cloneAudioData(state.originalAudio);
+        state.selStart = null;
+        state.selEnd = null;
+        state.playhead = 0;
+        state.zoom = 1;
+        state.scrollRatio = 0;
+        onAudioChanged(true);
+        showToast('تم إرجاع الصوت الأصلي');
+      }
+
+      function onAudioChanged(keepZoom) {
+        buildPeakCache(state.currentAudio);
+        els.exportFallbackLink.classList.add('hidden');
+        if (!keepZoom) {
+          state.zoom = 1;
+          state.scrollRatio = 0;
+        }
+        const a = state.currentAudio;
+        const chTxt = a.numberOfChannels === 1 ? 'Mono' : `${a.numberOfChannels}ch`;
+        const srTxt = (a.sampleRate / 1000).toFixed(a.sampleRate % 1000 === 0 ? 0 : 1);
+        els.fileMetaBadge.textContent = `${srTxt} kHz · ${chTxt} · ${formatTime(getDuration(a))}`;
+        els.headerSubtitle.textContent = `${state.fileNameBase}`;
+
+        els.btnUndo.disabled = state.undoStack.length === 0;
+        els.btnRedo.disabled = state.redoStack.length === 0;
+        els.btnReset.disabled = state.undoStack.length === 0 && state.redoStack.length === 0;
+
+        updateSelectionUI();
+        updateZoomUI();
+        updateTimeDisplay();
+        detectSilences();
+        updateExportEstimate();
+      }
+
+      // ============================================================
+      // Playback
+      // ============================================================
+      function startPlayback(startSec, endSec = null) {
+        if (!state.currentAudio) return;
+        stopPlayback(false);
+        const ctx = getAudioCtx();
+        const a = state.currentAudio;
+        const dur = getDuration(a);
+        const start = clamp(startSec, 0, dur);
+        const limit = endSec !== null ? clamp(endSec, start, dur) : dur;
+        if (limit - start <= 0.005) {
+          if (endSec === null && start >= dur - 0.01) startPlayback(0, null);
+          return;
+        }
+
+        const buf = ctx.createBuffer(a.numberOfChannels, a.length, a.sampleRate);
+        for (let c = 0; c < a.numberOfChannels; c++) buf.copyToChannel(a.channels[c], c);
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.connect(ctx.destination);
+
+        state.activeSource = src;
+        state.isPlaying = true;
+        state.playStartCtxTime = ctx.currentTime;
+        state.playOffsetSec = start;
+        state.playEndLimitSec = limit;
+        state.playhead = start;
+
+        src.start(0, start, limit - start);
+        src.onended = () => {
+          if (state.activeSource === src) {
+            state.activeSource = null;
+            state.isPlaying = false;
+            state.playhead = endSec !== null ? start : 0;
+            updatePlayBtn();
+            updateTimeDisplay();
+            drawWaveform();
+          }
+        };
+        updatePlayBtn();
+        tickPlay();
+      }
+
+      function stopPlayback(resetZero = false) {
+        if (state.rafId) { cancelAnimationFrame(state.rafId); state.rafId = null; }
+        if (state.activeSource) {
+          const s = state.activeSource;
+          state.activeSource = null;
+          s.onended = null;
+          try { s.stop(); } catch (_) {}
+          try { s.disconnect(); } catch (_) {}
+        }
+        state.isPlaying = false;
+        if (resetZero) state.playhead = 0;
+        updatePlayBtn();
+        updateTimeDisplay();
+        drawWaveform();
+      }
+
+      function togglePlayPause() {
+        if (!state.currentAudio) return;
+        if (state.isPlaying) {
+          const ctx = getAudioCtx();
+          state.playhead = clamp(state.playOffsetSec + (ctx.currentTime - state.playStartCtxTime), 0, getDuration());
+          stopPlayback(false);
+        } else {
+          const dur = getDuration();
+          startPlayback(state.playhead >= dur - 0.02 ? 0 : state.playhead, null);
+        }
+      }
+
+      function tickPlay() {
+        if (!state.isPlaying) return;
+        const ctx = getAudioCtx();
+        state.playhead = clamp(state.playOffsetSec + (ctx.currentTime - state.playStartCtxTime), 0, state.playEndLimitSec || getDuration());
+        const { viewEnd, visibleDur } = getViewRange();
+        const dur = getDuration();
+        if (state.zoom > 1 && state.playhead > viewEnd && dur > visibleDur) {
+          state.scrollRatio = clamp((state.playhead - visibleDur * 0.1) / (dur - visibleDur), 0, 1);
+          els.panSlider.value = Math.round(state.scrollRatio * 1000);
+        }
+        updateTimeDisplay();
+        drawWaveform();
+        state.rafId = requestAnimationFrame(tickPlay);
+      }
+
+      function updatePlayBtn() {
+        els.labelPlayPause.textContent = state.isPlaying ? '⏸ إيقاف مؤقت' : '▶ تشغيل';
+      }
+
+      function updateTimeDisplay() {
+        els.timeCurrent.textContent = formatTime(state.playhead);
+        els.timeTotal.textContent = formatTime(getDuration());
+      }
+
+      // ============================================================
+      // Viewport, Selection & Canvas Drawing
+      // ============================================================
+      function getViewRange() {
+        const dur = getDuration();
+        if (dur <= 0) return { viewStart: 0, viewEnd: 1, visibleDur: 1 };
+        const visibleDur = dur / state.zoom;
+        const maxStart = Math.max(0, dur - visibleDur);
+        const viewStart = state.scrollRatio * maxStart;
+        return { viewStart, viewEnd: viewStart + visibleDur, visibleDur };
+      }
+
+      function secToX(sec, w) {
+        const { viewStart, visibleDur } = getViewRange();
+        return ((sec - viewStart) / visibleDur) * w;
+      }
+
+      function xToSec(x, w) {
+        const { viewStart, visibleDur } = getViewRange();
+        return clamp(viewStart + (x / w) * visibleDur, 0, getDuration());
+      }
+
+      function getSelection() {
+        if (state.selStart === null || state.selEnd === null) return null;
+        const start = Math.min(state.selStart, state.selEnd);
+        const end = Math.max(state.selStart, state.selEnd);
+        if (end - start < 0.01) return null;
+        return { start, end };
+      }
+
+      function setZoom(z, anchor = null) {
+        const dur = getDuration();
+        if (dur <= 0) return;
+        const prev = getViewRange();
+        const nextZ = clamp(z, 1, Math.max(1, Math.min(80, dur * 4)));
+        const anc = anchor !== null ? anchor : (prev.viewStart + prev.viewEnd) / 2;
+        const frac = (anc - prev.viewStart) / prev.visibleDur;
+        state.zoom = nextZ;
+        const nextVis = dur / nextZ;
+        const maxStart = Math.max(0, dur - nextVis);
+        state.scrollRatio = maxStart <= 0 ? 0 : clamp(anc - frac * nextVis, 0, maxStart) / maxStart;
+        updateZoomUI();
+        drawWaveform();
+      }
+
+      function updateZoomUI() {
+        els.zoomReadout.textContent = `${state.zoom.toFixed(1)}x`;
+        els.btnZoomOut.disabled = state.zoom <= 1.01;
+        els.btnZoomFit.disabled = state.zoom <= 1.01;
+        if (state.zoom > 1.01) {
+          els.panBarWrap.classList.remove('hidden');
+          els.panSlider.value = Math.round(state.scrollRatio * 1000);
+        } else {
+          els.panBarWrap.classList.add('hidden');
+        }
+      }
+
+      function updateSelectionUI() {
+        const sel = getSelection();
+        const has = !!sel;
+        els.btnPlaySel.disabled = !has;
+        els.btnCutSelection.disabled = !has;
+        els.btnKeepSelection.disabled = !has;
+        els.btnMuteSelection.disabled = !has;
+        els.btnFadeIn.disabled = !has;
+        els.btnFadeOut.disabled = !has;
+        els.btnClearSelection.disabled = !has;
+        els.radioScopeSelection.disabled = !has;
+        els.scopeSelectionLabel.style.opacity = has ? '1' : '0.45';
+
+        if (has) {
+          els.selectionHint.classList.add('hidden');
+          els.selectionInputs.classList.remove('hidden');
+          els.selStartInput.value = sel.start.toFixed(2);
+          els.selEndInput.value = sel.end.toFixed(2);
+          els.selDurBadge.textContent = `${(sel.end - sel.start).toFixed(2)}s`;
+        } else {
+          els.selectionHint.classList.remove('hidden');
+          els.selectionInputs.classList.add('hidden');
+          if (els.radioScopeSelection.checked) {
+            document.querySelector('input[name="export-scope"][value="full"]').checked = true;
+          }
+        }
+        updateExportEstimate();
+      }
+
+      const RULER_H = 24;
+
+      function resizeCanvas() {
+        const rect = els.waveformWrapper.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        els.canvas.width = Math.round(rect.width * dpr);
+        els.canvas.height = Math.round(rect.height * dpr);
+        ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+        drawWaveform();
+      }
+
+      function pickStep(vis, w) {
+        const raw = vis / Math.max(4, Math.floor(w / 90));
+        for (const s of [0.05, 0.1, 0.25, 0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300, 600]) {
+          if (s >= raw) return s;
+        }
+        return 600;
+      }
+
+      function fmtRuler(sec) {
+        if (sec < 60) return sec % 1 === 0 ? `${sec}s` : `${sec.toFixed(1)}s`;
+        return `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
+      }
+
+      function drawWaveform() {
+        const a = state.currentAudio;
+        const rect = els.waveformWrapper.getBoundingClientRect();
+        const w = rect.width;
+        const h = rect.height;
+        if (!a || w <= 0 || h <= 0) return;
+
+        const c = getColors();
+        const waveTop = RULER_H;
+        const waveH = h - RULER_H;
+        const midY = waveTop + waveH / 2;
+        const amp = waveH * 0.44;
+
+        ctx2d.clearRect(0, 0, w, h);
+        ctx2d.fillStyle = c.bg;
+        ctx2d.fillRect(0, 0, w, h);
+
+        ctx2d.fillStyle = c.card;
+        ctx2d.fillRect(0, 0, w, RULER_H);
+        ctx2d.strokeStyle = c.border;
+        ctx2d.lineWidth = 1;
+        ctx2d.beginPath();
+        ctx2d.moveTo(0, RULER_H + 0.5);
+        ctx2d.lineTo(w, RULER_H + 0.5);
+        ctx2d.stroke();
+
+        const { viewStart, viewEnd, visibleDur } = getViewRange();
+        const step = pickStep(visibleDur, w);
+        const first = Math.ceil(viewStart / step) * step;
+
+        ctx2d.font = '11px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx2d.textBaseline = 'middle';
+        for (let t = first; t <= viewEnd + 1e-6; t += step) {
+          const x = Math.round(secToX(t, w)) + 0.5;
+          ctx2d.strokeStyle = c.border;
+          ctx2d.globalAlpha = 0.45;
+          ctx2d.beginPath();
+          ctx2d.moveTo(x, RULER_H);
+          ctx2d.lineTo(x, h);
+          ctx2d.stroke();
+          ctx2d.globalAlpha = 1;
+
+          ctx2d.strokeStyle = c.muted;
+          ctx2d.beginPath();
+          ctx2d.moveTo(x, RULER_H - 5);
+          ctx2d.lineTo(x, RULER_H);
+          ctx2d.stroke();
+          ctx2d.fillStyle = c.muted;
+          ctx2d.fillText(fmtRuler(t), x + 4, RULER_H / 2);
+        }
+
+        ctx2d.strokeStyle = c.border;
+        ctx2d.beginPath();
+        ctx2d.moveTo(0, Math.round(midY) + 0.5);
+        ctx2d.lineTo(w, Math.round(midY) + 0.5);
+        ctx2d.stroke();
+
+        // Silence overlays
+        if (state.showSilencePreview && state.silences.length) {
+          for (const sil of state.silences) {
+            if (sil.end < viewStart || sil.start > viewEnd) continue;
+            const x0 = Math.max(0, secToX(sil.start, w));
+            const x1 = Math.min(w, secToX(sil.end, w));
+            const sw = Math.max(1.5, x1 - x0);
+            ctx2d.fillStyle = c.danger;
+            ctx2d.globalAlpha = c.dark ? 0.24 : 0.15;
+            ctx2d.fillRect(x0, waveTop, sw, waveH);
+            ctx2d.globalAlpha = 0.9;
+            ctx2d.fillRect(x0, waveTop, sw, 3);
+            ctx2d.globalAlpha = 1;
+          }
+        }
+
+        // Waveform bars
+        const sr = a.sampleRate;
+        const startS = Math.floor(viewStart * sr);
+        const endS = Math.min(a.length, Math.ceil(viewEnd * sr));
+        const spp = (endS - startS) / w;
+        const ch0 = a.channels[0];
+        const ch1 = a.numberOfChannels > 1 ? a.channels[1] : null;
+        const cache = state.peakCache;
+
+        ctx2d.fillStyle = c.accent;
+        ctx2d.beginPath();
+        for (let px = 0; px < w; px++) {
+          const s0 = Math.floor(startS + px * spp);
+          const s1 = Math.min(a.length, Math.max(s0 + 1, Math.floor(startS + (px + 1) * spp)));
+          if (s0 >= a.length) break;
+          let mn = 1;
+          let mx = -1;
+          if (cache && spp > cache.blockSize * 2) {
+            const b0 = Math.floor(s0 / cache.blockSize);
+            const b1 = Math.min(cache.mins.length - 1, Math.floor((s1 - 1) / cache.blockSize));
+            for (let b = b0; b <= b1; b++) {
+              if (cache.mins[b] < mn) mn = cache.mins[b];
+              if (cache.maxs[b] > mx) mx = cache.maxs[b];
+            }
+          } else {
+            const st = spp > 512 ? Math.floor(spp / 256) : 1;
+            for (let i = s0; i < s1; i += st) {
+              const v = ch1 ? (ch0[i] + ch1[i]) * 0.5 : ch0[i];
+              if (v < mn) mn = v;
+              if (v > mx) mx = v;
+            }
+          }
+          if (mn > mx) { mn = 0; mx = 0; }
+          const yT = midY - mx * amp;
+          const yB = midY - mn * amp;
+          ctx2d.rect(px, yT, 1, Math.max(1.2, yB - yT));
+        }
+        ctx2d.fill();
+
+        // Threshold lines
+        if (state.showSilencePreview) {
+          const thr = Math.pow(10, state.thresholdDb / 20);
+          ctx2d.save();
+          ctx2d.strokeStyle = c.warn;
+          ctx2d.globalAlpha = 0.65;
+          ctx2d.setLineDash([4, 4]);
+          ctx2d.lineWidth = 1;
+          ctx2d.beginPath();
+          ctx2d.moveTo(0, midY - thr * amp);
+          ctx2d.lineTo(w, midY - thr * amp);
+          ctx2d.moveTo(0, midY + thr * amp);
+          ctx2d.lineTo(w, midY + thr * amp);
+          ctx2d.stroke();
+          ctx2d.restore();
+        }
+
+        // Selection overlay + large mobile grip handles
+        const sel = getSelection();
+        if (sel && sel.end >= viewStart && sel.start <= viewEnd) {
+          const sx0 = clamp(secToX(sel.start, w), 0, w);
+          const sx1 = clamp(secToX(sel.end, w), 0, w);
+          ctx2d.fillStyle = c.accent;
+          ctx2d.globalAlpha = c.dark ? 0.25 : 0.17;
+          ctx2d.fillRect(sx0, waveTop, sx1 - sx0, waveH);
+          ctx2d.globalAlpha = 1;
+
+          ctx2d.strokeStyle = c.accent;
+          ctx2d.lineWidth = 2;
+          ctx2d.beginPath();
+          if (sel.start >= viewStart && sel.start <= viewEnd) { ctx2d.moveTo(sx0, waveTop); ctx2d.lineTo(sx0, h); }
+          if (sel.end >= viewStart && sel.end <= viewEnd) { ctx2d.moveTo(sx1, waveTop); ctx2d.lineTo(sx1, h); }
+          ctx2d.stroke();
+
+          ctx2d.fillStyle = c.accent;
+          if (sel.start >= viewStart && sel.start <= viewEnd) {
+            ctx2d.beginPath(); ctx2d.arc(sx0, waveTop + 10, 6, 0, Math.PI * 2); ctx2d.fill();
+          }
+          if (sel.end >= viewStart && sel.end <= viewEnd) {
+            ctx2d.beginPath(); ctx2d.arc(sx1, h - 10, 6, 0, Math.PI * 2); ctx2d.fill();
+          }
+        }
+
+        // Playhead
+        if (state.playhead >= viewStart && state.playhead <= viewEnd) {
+          const px = secToX(state.playhead, w);
+          ctx2d.strokeStyle = c.fg;
+          ctx2d.lineWidth = 1.8;
+          ctx2d.beginPath();
+          ctx2d.moveTo(px, 0);
+          ctx2d.lineTo(px, h);
+          ctx2d.stroke();
+          ctx2d.fillStyle = c.fg;
+          ctx2d.beginPath();
+          ctx2d.moveTo(px - 6, 0);
+          ctx2d.lineTo(px + 6, 0);
+          ctx2d.lineTo(px, 9);
+          ctx2d.closePath();
+          ctx2d.fill();
+        }
+      }
+
+      // Pointer & Touch handling on canvas
+      function getHitEdge(x, w, isTouch) {
+        const sel = getSelection();
+        if (!sel) return null;
+        const tol = isTouch ? 24 : 10;
+        const sx0 = secToX(sel.start, w);
+        const sx1 = secToX(sel.end, w);
+        const d0 = Math.abs(x - sx0);
+        const d1 = Math.abs(x - sx1);
+        if (d0 <= tol && d0 <= d1) return 'move-start';
+        if (d1 <= tol) return 'move-end';
+        return null;
+      }
+
+      els.canvas.addEventListener('pointerdown', (e) => {
+        if (!state.currentAudio) return;
+        const rect = els.canvas.getBoundingClientRect();
+        const x = clamp(e.clientX - rect.left, 0, rect.width);
+        const y = e.clientY - rect.top;
+        const sec = xToSec(x, rect.width);
+        try { els.canvas.setPointerCapture(e.pointerId); } catch (_) {}
+        state.pointerDownX = x;
+        state.didDrag = false;
+
+        if (y <= RULER_H) {
+          state.dragMode = 'seek';
+          state.playhead = sec;
+          if (state.isPlaying) startPlayback(sec, null);
+          updateTimeDisplay();
+          drawWaveform();
+          return;
+        }
+
+        const edge = getHitEdge(x, rect.width, e.pointerType === 'touch');
+        if (edge) {
+          const sel = getSelection();
+          state.selStart = sel.start;
+          state.selEnd = sel.end;
+          state.dragMode = edge;
+          return;
+        }
+
+        state.dragMode = 'select';
+        state.dragAnchorSec = sec;
+      });
+
+      els.canvas.addEventListener('pointermove', (e) => {
+        if (!state.currentAudio) return;
+        const rect = els.canvas.getBoundingClientRect();
+        const x = clamp(e.clientX - rect.left, 0, rect.width);
+        const sec = xToSec(x, rect.width);
+
+        if (e.pointerType !== 'touch') {
+          els.hoverTooltip.textContent = formatTime(sec);
+          els.hoverTooltip.classList.remove('hidden');
+          els.hoverTooltip.style.left = `${clamp(x + 8, 4, Math.max(4, rect.width - 76))}px`;
+        }
+
+        if (!state.dragMode) {
+          const edge = getHitEdge(x, rect.width, false);
+          els.canvas.style.cursor = edge ? 'ew-resize' : 'crosshair';
+          return;
+        }
+
+        if (state.dragMode === 'seek') {
+          state.playhead = sec;
+          updateTimeDisplay();
+          drawWaveform();
+        } else if (state.dragMode === 'move-start') {
+          state.selStart = sec;
+          updateSelectionUI();
+          drawWaveform();
+        } else if (state.dragMode === 'move-end') {
+          state.selEnd = sec;
+          updateSelectionUI();
+          drawWaveform();
+        } else if (state.dragMode === 'select') {
+          if (Math.abs(x - state.pointerDownX) >= 6) {
+            state.didDrag = true;
+            state.selStart = state.dragAnchorSec;
+            state.selEnd = sec;
+            updateSelectionUI();
+            drawWaveform();
+          }
+        }
+      });
+
+      function finishDrag(e) {
+        if (!state.dragMode) return;
+        const rect = els.canvas.getBoundingClientRect();
+        const x = clamp(e.clientX - rect.left, 0, rect.width);
+        const sec = xToSec(x, rect.width);
+
+        if (state.dragMode === 'select' && !state.didDrag) {
+          state.playhead = sec;
+          if (state.isPlaying) startPlayback(sec, null);
+          updateTimeDisplay();
+          drawWaveform();
+        } else if (state.dragMode === 'seek' && state.isPlaying) {
+          startPlayback(state.playhead, null);
+        } else {
+          const sel = getSelection();
+          state.selStart = sel ? sel.start : null;
+          state.selEnd = sel ? sel.end : null;
+          updateSelectionUI();
+          drawWaveform();
+        }
+        state.dragMode = null;
+      }
+
+      els.canvas.addEventListener('pointerup', finishDrag);
+      els.canvas.addEventListener('pointercancel', () => { state.dragMode = null; });
+      els.canvas.addEventListener('pointerleave', () => els.hoverTooltip.classList.add('hidden'));
+
+      els.canvas.addEventListener('wheel', (e) => {
+        if (!state.currentAudio) return;
+        if (e.ctrlKey || Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+          e.preventDefault();
+          const rect = els.canvas.getBoundingClientRect();
+          const anchor = xToSec(clamp(e.clientX - rect.left, 0, rect.width), rect.width);
+          setZoom(state.zoom * (e.deltaY < 0 ? 1.25 : 0.8), anchor);
+        } else if (state.zoom > 1) {
+          e.preventDefault();
+          state.scrollRatio = clamp(state.scrollRatio + e.deltaX / 800, 0, 1);
+          els.panSlider.value = Math.round(state.scrollRatio * 1000);
+          drawWaveform();
+        }
+      }, { passive: false });
+
+      // ============================================================
+      // WAV Encoder & Export
+      // ============================================================
+      function getExportConfig() {
+        const a = state.currentAudio;
+        if (!a) return null;
+        const scope = (document.querySelector('input[name="export-scope"]:checked') || {}).value || 'full';
+        const sel = getSelection();
+        const startSec = scope === 'selection' && sel ? sel.start : 0;
+        const endSec = scope === 'selection' && sel ? sel.end : getDuration(a);
+        const duration = Math.max(0, endSec - startSec);
+        const targetSR = els.exportSamplerate.value === 'original' ? a.sampleRate : parseInt(els.exportSamplerate.value, 10);
+        const targetCh = els.exportChannels.value === 'original' ? a.numberOfChannels : parseInt(els.exportChannels.value, 10);
+        const bitDepth = parseInt(els.exportBitdepth.value, 10);
+        return { startSec, endSec, duration, targetSR, targetCh, bitDepth };
+      }
+
+      function updateExportEstimate() {
+        const cfg = getExportConfig();
+        if (!cfg) return;
+        const bytes = 44 + Math.round(cfg.duration * cfg.targetSR) * cfg.targetCh * (cfg.bitDepth / 8);
+        els.exportInfoDuration.textContent = `المدة: ${formatTime(cfg.duration)}`;
+        els.exportInfoSize.textContent = `~ ${formatBytes(bytes)}`;
+      }
+
+      function encodeWavBlob(audioBuffer, bitDepth) {
+        const numCh = audioBuffer.numberOfChannels;
+        const sr = audioBuffer.sampleRate;
+        const frames = audioBuffer.length;
+        const bps = bitDepth / 8;
+        const blockAlign = numCh * bps;
+        const dataSize = frames * blockAlign;
+        const ab = new ArrayBuffer(44 + dataSize);
+        const view = new DataView(ab);
+        const ws = (o, s) => { for (let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); };
+
+        ws(0, 'RIFF');
+        view.setUint32(4, 36 + dataSize, true);
+        ws(8, 'WAVE');
+        ws(12, 'fmt ');
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, numCh, true);
+        view.setUint32(24, sr, true);
+        view.setUint32(28, sr * blockAlign, true);
+        view.setUint16(32, blockAlign, true);
+        view.setUint16(34, bitDepth, true);
+        ws(36, 'data');
+        view.setUint32(40, dataSize, true);
+
+        const chs = [];
+        for (let c = 0; c < numCh; c++) chs.push(audioBuffer.getChannelData(c));
+        let off = 44;
+        if (bitDepth === 16) {
+          for (let i = 0; i < frames; i++) {
+            for (let c = 0; c < numCh; c++) {
+              const s = clamp(chs[c][i], -1, 1);
+              view.setInt16(off, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+              off += 2;
+            }
+          }
+        } else {
+          for (let i = 0; i < frames; i++) {
+            for (let c = 0; c < numCh; c++) {
+              const s = clamp(chs[c][i], -1, 1);
+              const val = Math.round(s < 0 ? s * 0x800000 : s * 0x7FFFFF);
+              view.setUint8(off, val & 0xFF);
+              view.setUint8(off + 1, (val >> 8) & 0xFF);
+              view.setUint8(off + 2, (val >> 16) & 0xFF);
+              off += 3;
+            }
+          }
+        }
+        return new Blob([ab], { type: 'audio/wav' });
+      }
+
+      async function exportWav() {
+        const a = state.currentAudio;
+        const cfg = getExportConfig();
+        if (!a || !cfg || cfg.duration <= 0) return;
+
+        els.btnExportWav.disabled = true;
+        els.btnQuickExport.disabled = true;
+        els.btnExportLabel.textContent = 'جاري التحويل إلى WAV...';
+
+        try {
+          const s0 = clamp(Math.round(cfg.startSec * a.sampleRate), 0, a.length);
+          const s1 = clamp(Math.round(cfg.endSec * a.sampleRate), 0, a.length);
+          const sliceLen = Math.max(1, s1 - s0);
+          let rendered;
+          const ctx = getAudioCtx();
+
+          if (cfg.targetSR === a.sampleRate && cfg.targetCh === a.numberOfChannels) {
+            rendered = ctx.createBuffer(a.numberOfChannels, sliceLen, a.sampleRate);
+            for (let c = 0; c < a.numberOfChannels; c++) rendered.copyToChannel(a.channels[c].subarray(s0, s1), c);
+          } else {
+            const srcBuf = ctx.createBuffer(a.numberOfChannels, sliceLen, a.sampleRate);
+            for (let c = 0; c < a.numberOfChannels; c++) srcBuf.copyToChannel(a.channels[c].subarray(s0, s1), c);
+            const targetLen = Math.max(1, Math.ceil((sliceLen / a.sampleRate) * cfg.targetSR));
+            const offCtx = new OfflineAudioContext(cfg.targetCh, targetLen, cfg.targetSR);
+            const node = offCtx.createBufferSource();
+            node.buffer = srcBuf;
+            node.connect(offCtx.destination);
+            node.start(0);
+            rendered = await offCtx.startRendering();
+          }
+
+          const blob = encodeWavBlob(rendered, cfg.bitDepth);
+          if (state.lastExportUrl) { try { URL.revokeObjectURL(state.lastExportUrl); } catch (_) {} }
+          const url = URL.createObjectURL(blob);
+          state.lastExportUrl = url;
+          const safe = (els.exportFilename.value.trim() || 'audio_edited').replace(/[\\/:*?"<>|]/g, '_');
+          const fileName = `${safe}.wav`;
+
+          els.exportFallbackLink.href = url;
+          els.exportFallbackLink.download = fileName;
+          els.exportFallbackLink.textContent = `⬇ حفظ مباشر: ${fileName} (${formatBytes(blob.size)})`;
+          els.exportFallbackLink.classList.remove('hidden');
+
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = fileName;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+
+          showToast(`تم تجهيز ${fileName} (${formatBytes(blob.size)})`);
+        } catch (err) {
+          console.error(err);
+          showErrorBanner('حدث خطأ أثناء تحويل الملف إلى WAV.');
+        } finally {
+          els.btnExportWav.disabled = false;
+          els.btnQuickExport.disabled = false;
+          els.btnExportLabel.textContent = '⬇ تحويل وتحميل بصيغة WAV';
+        }
+      }
+
+      // ============================================================
+      // Event Listeners
+      // ============================================================
+      async function handleFiles(files, inputEl = null) {
+        if (!files || !files.length) return;
+        const file = files[0];
+        hideErrorBanner();
+        els.loadingIndicator.classList.remove('hidden');
+        els.loadingText.textContent = `جاري قراءة الملف (${file.name || 'صوت'} — ${formatBytes(file.size)})...`;
+        try {
+          const ab = await readFileAsArrayBuffer(file);
+          await loadAudioFromArrayBuffer(ab, file.name);
+        } catch (err) {
+          console.error(err);
+          els.loadingIndicator.classList.add('hidden');
+          showErrorBanner(`تعذّر قراءة "${file.name || ''}" من الهاتف.`);
+        } finally {
+          if (inputEl) { try { inputEl.value = ''; } catch (_) {} }
+        }
+      }
+
+      els.fileInputMain.addEventListener('change', (e) => handleFiles(e.target.files, e.target));
+
+      ['dragenter', 'dragover'].forEach((ev) => {
+        els.dropzone.addEventListener(ev, (e) => { e.preventDefault(); els.dropzone.classList.add('drag-active'); });
+      });
+      ['dragleave', 'drop'].forEach((ev) => {
+        els.dropzone.addEventListener(ev, (e) => { e.preventDefault(); els.dropzone.classList.remove('drag-active'); });
+      });
+      els.dropzone.addEventListener('drop', (e) => handleFiles(e.dataTransfer.files));
+
+      els.btnUploadNew.addEventListener('click', () => {
+        stopPlayback();
+        els.editorSection.classList.add('hidden');
+        els.uploadSection.classList.remove('hidden');
+        if (state.currentAudio) els.btnBackEditor.classList.remove('hidden');
+      });
+
+      els.btnBackEditor.addEventListener('click', () => {
+        if (!state.currentAudio) return;
+        els.uploadSection.classList.add('hidden');
+        els.editorSection.classList.remove('hidden');
+        requestAnimationFrame(() => { resizeCanvas(); drawWaveform(); });
+      });
+
+      els.btnCloseError.addEventListener('click', hideErrorBanner);
+      els.btnLoadDemo.addEventListener('click', generateDemoAudio);
+      els.btnRecordMic.addEventListener('click', startMicRecording);
+      els.btnStopRecord.addEventListener('click', stopMicRecording);
+
+      els.btnPlayPause.addEventListener('click', togglePlayPause);
+      els.btnStop.addEventListener('click', () => stopPlayback(true));
+      els.btnBack3s.addEventListener('click', () => {
+        const next = clamp(state.playhead - 3, 0, getDuration());
+        state.playhead = next;
+        if (state.isPlaying) startPlayback(next, null);
+        updateTimeDisplay();
+        drawWaveform();
+      });
+      els.btnPlaySel.addEventListener('click', () => {
+        const sel = getSelection();
+        if (sel) startPlayback(sel.start, sel.end);
+      });
+
+      // Mobile Mark In / Mark Out at Playhead
+      els.btnMarkStart.addEventListener('click', () => {
+        if (!state.currentAudio) return;
+        const dur = getDuration();
+        state.selStart = state.playhead;
+        if (state.selEnd === null || state.selEnd <= state.selStart) {
+          state.selEnd = clamp(state.selStart + Math.min(2, dur - state.selStart), state.selStart, dur);
+        }
+        updateSelectionUI();
+        drawWaveform();
+        showToast(`بداية التحديد: ${formatTime(state.selStart)}`);
+      });
+
+      els.btnMarkEnd.addEventListener('click', () => {
+        if (!state.currentAudio) return;
+        state.selEnd = state.playhead;
+        if (state.selStart === null || state.selStart >= state.selEnd) {
+          state.selStart = Math.max(0, state.selEnd - 2);
+        }
+        updateSelectionUI();
+        drawWaveform();
+        showToast(`نهاية التحديد: ${formatTime(state.selEnd)}`);
+      });
+
+      els.btnUndo.addEventListener('click', undo);
+      els.btnRedo.addEventListener('click', redo);
+      els.btnReset.addEventListener('click', resetToOriginal);
+      els.btnZoomIn.addEventListener('click', () => setZoom(state.zoom * 1.6));
+      els.btnZoomOut.addEventListener('click', () => setZoom(state.zoom / 1.6));
+      els.btnZoomFit.addEventListener('click', () => setZoom(1));
+      els.panSlider.addEventListener('input', () => {
+        state.scrollRatio = parseInt(els.panSlider.value, 10) / 1000;
+        drawWaveform();
+      });
+
+      function syncSelInputs() {
+        const dur = getDuration();
+        const s = clamp(parseFloat(els.selStartInput.value) || 0, 0, dur);
+        const e = clamp(parseFloat(els.selEndInput.value) || 0, 0, dur);
+        if (Math.abs(e - s) >= 0.01) {
+          state.selStart = Math.min(s, e);
+          state.selEnd = Math.max(s, e);
+          els.selDurBadge.textContent = `${(state.selEnd - state.selStart).toFixed(2)}s`;
+          updateExportEstimate();
+          drawWaveform();
+        }
+      }
+      els.selStartInput.addEventListener('change', syncSelInputs);
+      els.selEndInput.addEventListener('change', syncSelInputs);
+
+      els.btnCutSelection.addEventListener('click', applyCutSelection);
+      els.btnKeepSelection.addEventListener('click', applyKeepSelection);
+      els.btnMuteSelection.addEventListener('click', applyMuteSelection);
+      els.btnFadeIn.addEventListener('click', () => applyFade('in'));
+      els.btnFadeOut.addEventListener('click', () => applyFade('out'));
+      els.btnClearSelection.addEventListener('click', () => {
+        state.selStart = null;
+        state.selEnd = null;
+        updateSelectionUI();
+        drawWaveform();
+      });
+      els.btnNormalize.addEventListener('click', applyNormalize);
+
+      let detTimer = null;
+      const scheduleDetect = () => {
+        if (detTimer) clearTimeout(detTimer);
+        detTimer = setTimeout(detectSilences, 40);
+      };
+
+      const PRESETS = {
+        gentle: { thresholdDb: -40, minSilenceSec: 0.60, paddingSec: 0.12 },
+        balanced: { thresholdDb: -35, minSilenceSec: 0.40, paddingSec: 0.08 },
+        tight: { thresholdDb: -30, minSilenceSec: 0.25, paddingSec: 0.04 },
+      };
+
+      const clearPresetActive = () => {
+        document.querySelectorAll('.preset-btn').forEach((b) => b.classList.remove('ae-preset-active'));
+      };
+
+      els.toggleSilencePreview.addEventListener('change', () => {
+        state.showSilencePreview = els.toggleSilencePreview.checked;
+        drawWaveform();
+      });
+
+      els.sliderThreshold.addEventListener('input', () => {
+        state.thresholdDb = parseFloat(els.sliderThreshold.value);
+        els.valThreshold.textContent = `${state.thresholdDb} dB`;
+        clearPresetActive();
+        scheduleDetect();
+      });
+
+      els.sliderMinDur.addEventListener('input', () => {
+        state.minSilenceSec = parseFloat(els.sliderMinDur.value);
+        els.valMinDur.textContent = `${state.minSilenceSec.toFixed(2)} s`;
+        clearPresetActive();
+        scheduleDetect();
+      });
+
+      els.sliderPadding.addEventListener('input', () => {
+        state.paddingSec = parseFloat(els.sliderPadding.value);
+        els.valPadding.textContent = `${state.paddingSec.toFixed(2)} s`;
+        clearPresetActive();
+        scheduleDetect();
+      });
+
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const p = PRESETS[btn.dataset.preset];
+          if (!p) return;
+          state.thresholdDb = p.thresholdDb;
+          state.minSilenceSec = p.minSilenceSec;
+          state.paddingSec = p.paddingSec;
+          els.sliderThreshold.value = p.thresholdDb;
+          els.valThreshold.textContent = `${p.thresholdDb} dB`;
+          els.sliderMinDur.value = p.minSilenceSec;
+          els.valMinDur.textContent = `${p.minSilenceSec.toFixed(2)} s`;
+          els.sliderPadding.value = p.paddingSec;
+          els.valPadding.textContent = `${p.paddingSec.toFixed(2)} s`;
+          clearPresetActive();
+          btn.classList.add('ae-preset-active');
+          detectSilences();
+        });
+      });
+
+      els.btnRemoveSilences.addEventListener('click', applyRemoveAllSilences);
+
+      els.exportSamplerate.addEventListener('change', updateExportEstimate);
+      els.exportChannels.addEventListener('change', updateExportEstimate);
+      els.exportBitdepth.addEventListener('change', updateExportEstimate);
+      document.querySelectorAll('input[name="export-scope"]').forEach((r) => r.addEventListener('change', updateExportEstimate));
+      els.btnExportWav.addEventListener('click', exportWav);
+      els.btnQuickExport.addEventListener('click', exportWav);
+
+      // Keyboard shortcuts (for desktop use too)
+      document.addEventListener('keydown', (e) => {
+        if (!state.currentAudio) return;
+        const t = e.target.tagName;
+        if (t === 'INPUT' || t === 'TEXTAREA' || t === 'SELECT') return;
+        if (e.code === 'Space') { e.preventDefault(); togglePlayPause(); }
+        else if ((e.key === 'Delete' || e.key === 'Backspace') && getSelection()) { e.preventDefault(); applyCutSelection(); }
+        else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) { e.preventDefault(); undo(); }
+        else if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z'))) { e.preventDefault(); redo(); }
+        else if (e.key === 'Escape' && getSelection()) { state.selStart = null; state.selEnd = null; updateSelectionUI(); drawWaveform(); }
+      });
+
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => resizeCanvas());
+        ro.observe(els.waveformWrapper);
+      } else {
+        window.addEventListener('resize', resizeCanvas);
+      }
+      if (window.matchMedia) {
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { syncThemeIcon(); drawWaveform(); });
+      }
+    })();
+  </script>
+</body>
+</html>
